@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Ujian Metilena Biru</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f8f7;
+    --card:#ffffff;
+    --ink:#12312e;
+    --muted:#5b7a75;
+    --line:rgba(18,49,46,0.12);
+    --dye:#4b3f95;
+    --dye-light:#8b80cf;
+    --high:#cf4a42;
+    --med:#d1912a;
+    --low:#2f9e6b;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(75,63,149,0.08), transparent 60%),
+      radial-gradient(700px 500px at 100% 0%, rgba(47,158,107,0.07), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:540px;margin:0 auto;padding:20px 16px 60px;}
+
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dye);display:flex;align-items:center;gap:7px;margin-bottom:6px;
+  }
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dye);}
+  h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:700;
+    font-size:26px;line-height:1.15;margin:0 0 8px;letter-spacing:-0.01em;
+  }
+  h1 span{color:var(--dye);}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 0 4px;}
+  .obj-list{font-size:13px;color:var(--muted);line-height:1.7;margin:10px 0 20px;padding-left:18px;}
+  .obj-list li{margin-bottom:2px;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(18,49,46,0.04);
+  }
+  .card h2{
+    font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;margin:0 0 4px;
+  }
+  .card .desc{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.5;}
+
+  /* Reference table */
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);}
+  th{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.03em;
+    color:var(--muted);font-weight:500;
+  }
+  td.name{text-align:left;font-weight:600;font-size:12.5px;}
+  tr.active-row td{background:rgba(75,63,149,0.07);}
+  .tag{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    padding:2px 8px;border-radius:20px;font-weight:500;
+  }
+  .tag.high{background:rgba(207,74,66,0.12);color:var(--high);}
+  .tag.med{background:rgba(209,145,42,0.12);color:var(--med);}
+  .tag.low{background:rgba(47,158,107,0.12);color:var(--low);}
+
+  /* Simulation */
+  .btn{
+    display:block;width:100%;
+    background:var(--dye);color:#fff;border:none;border-radius:12px;
+    padding:13px 20px;font-size:14px;font-weight:600;
+    font-family:'Inter',sans-serif;cursor:pointer;
+  }
+  .btn:disabled{opacity:.4;}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);}
+
+  .bottles{
+    display:flex;justify-content:space-between;gap:10px;
+    margin:18px 0 8px;
+  }
+  .bottle-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .bottle-cap{width:26px;height:12px;background:#c9d3d1;border-radius:3px 3px 0 0;}
+  .bottle-body{
+    width:64px;height:110px;
+    border:2px solid rgba(18,49,46,0.25);
+    border-radius:6px 6px 20px 20px;
+    background:#e4e4e4;
+    transition:background-color .5s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .bottle-body::after{
+    content:"";position:absolute;top:6px;left:6px;width:8px;height:40%;
+    background:rgba(255,255,255,0.35);border-radius:4px;
+  }
+  .bottle-label{font-size:11px;text-align:center;font-weight:600;line-height:1.3;}
+  .bottle-pct{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
+  }
+  .bottle-status{
+    font-size:10.5px;text-align:center;color:var(--muted);min-height:26px;line-height:1.3;
+  }
+  .bottle-status.done{color:var(--dye);font-weight:600;}
+
+  .slider-row{margin-top:14px;}
+  .slider-label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);
+    margin-bottom:8px;
+  }
+  .slider-label b{font-size:18px;color:var(--ink);font-family:'Space Grotesk',sans-serif;}
+  input[type=range]{
+    width:100%;height:6px;border-radius:4px;
+    background:linear-gradient(to right, var(--dye), var(--dye-light));
+    appearance:none;-webkit-appearance:none;outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--dye);cursor:pointer;
+  }
+  input[type=range]:disabled{opacity:.4;}
+  .ticks{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;margin-top:4px;}
+
+  .note-box{
+    margin-top:14px;padding:10px 12px;border-radius:10px;
+    background:rgba(75,63,149,0.06);font-size:12.5px;color:var(--ink);line-height:1.5;
+  }
+
+  /* Graph */
+  svg{width:100%;height:auto;display:block;}
+  .axis-line{stroke:var(--line);stroke-width:1;}
+  .curve{fill:none;stroke-width:2.5;}
+  .marker-line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+  .footer-note{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--muted);
+    text-align:center;margin-top:6px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Kajian Lapangan · A04301</div>
+  <h1>Simulasi Ujian <span>Metilena Biru</span></h1>
+  <p class="sub">Amali maya untuk menguji tahap pencemaran tiga sampel air sisa rumah tangga. Tambah metilena biru, gerakkan penggelangsar masa, dan perhatikan setiap sampel melunturkan warna pada kadar yang berbeza.</p>
+  <ul class="obj-list">
+    <li>Bandingkan tahap pencemaran 3 sampel air menggunakan ujian metilena biru.</li>
+    <li>Ukur masa penyahwarnaan sebagai penunjuk kepekatan bahan organik.</li>
+    <li>Hubungkaitkan kelajuan penyahwarnaan dengan tahap BOD.</li>
+  </ul>
+
+  <!-- Reference table -->
+  <div class="card">
+    <h2>Jadual Rujukan</h2>
+    <p class="desc">Data sebenar kajian — guna ini untuk semak sama ada simulasi anda tepat.</p>
+    <table>
+      <thead>
+        <tr><th>Sampel</th><th>Masa Luntur</th><th>Kadar (min⁻¹)</th><th>BOD</th></tr>
+      </thead>
+      <tbody id="ref-table-body"></tbody>
+    </table>
+  </div>
+
+  <!-- Simulation -->
+  <div class="card">
+    <h2>Bahagian Amali</h2>
+    <p class="desc" id="sim-instructions">Langkah 1: Sedia 50 mL setiap sampel dalam botol berasingan, lalu tambah 4 titis metilena biru 0.1%.</p>
+
+    <button class="btn" id="add-dye-btn" onclick="addDye()">Tambah 4 Titis Metilena Biru</button>
+
+    <div class="bottles" id="bottles"></div>
+
+    <div class="slider-row">
+      <div class="slider-label">Masa pemerhatian: <b id="time-value">0</b> minit</div>
+      <input type="range" id="time-slider" min="0" max="35" step="5" value="0" disabled oninput="onSlide(this.value)">
+      <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span></div>
+    </div>
+
+    <div class="note-box" id="live-note">Tambah metilena biru dahulu untuk mula pemerhatian.</div>
+
+    <button class="btn ghost" style="margin-top:12px" onclick="resetSim()">Mula Semula</button>
+  </div>
+
+  <!-- Graph -->
+  <div class="card">
+    <h2>Graf Kadar Penyahwarnaan</h2>
+    <p class="desc">Peratus warna metilena biru yang masih tinggal berbanding masa. Garis putus-putus menunjukkan masa semasa pada penggelangsar.</p>
+    <svg viewBox="0 0 320 200" id="graph"></svg>
+    <div class="legend">
+      <span><i style="background:var(--high)"></i>Air baju kotor</span>
+      <span><i style="background:var(--med)"></i>Air basuhan baju</span>
+      <span><i style="background:var(--low)"></i>Air span pencuci mangkuk</span>
+    </div>
+  </div>
+
+  <div class="footer-note">Jadual 1 · Rujukan: Keputusan Analisis Metilena Biru terhadap Sampel Air</div>
+</div>
+
+<script>
+const SAMPLES = [
+  {id:'kotor', name:'Air baju kotor', time:10, rate:0.10, bod:'Sangat tinggi', bodClass:'high', base:[122,98,68]},
+  {id:'basuhan', name:'Air basuhan baju', time:20, rate:0.05, bod:'Sederhana', bodClass:'med', base:[198,203,206]},
+  {id:'span', name:'Air span pencuci mangkuk', time:30, rate:0.03, bod:'Rendah', bodClass:'low', base:[209,214,178]}
+];
+const DYE = [58,49,140];
+const MAX_BLEND = 0.85;
+let dyeAdded = false;
+let currentT = 0;
+
+function lerp(a,b,t){return a + (b-a)*t;}
+function lerpColor(c1,c2,t){
+  return `rgb(${Math.round(lerp(c1[0],c2[0],t))},${Math.round(lerp(c1[1],c2[1],t))},${Math.round(lerp(c1[2],c2[2],t))})`;
+}
+function intensityAt(sample, t){
+  return Math.max(0, 1 - (t / sample.time));
+}
+
+/* ---------- Reference table ---------- */
+function renderRefTable(){
+  const body = document.getElementById('ref-table-body');
+  body.innerHTML = SAMPLES.map(s=>`
+    <tr id="row-${s.id}">
+      <td class="name">${s.name}</td>
+      <td>${s.time} min</td>
+      <td>${s.rate.toFixed(2)}</td>
+      <td><span class="tag ${s.bodClass}">${s.bod}</span></td>
+    </tr>`).join('');
+}
+
+/* ---------- Bottles ---------- */
+function renderBottles(){
+  const wrap = document.getElementById('bottles');
+  wrap.innerHTML = SAMPLES.map(s=>`
+    <div class="bottle-col">
+      <div class="bottle-cap"></div>
+      <div class="bottle-body" id="liquid-${s.id}" style="background:${lerpColor(s.base, s.base, 0)}"></div>
+      <div class="bottle-label">${s.name}</div>
+      <div class="bottle-pct" id="pct-${s.id}">—</div>
+      <div class="bottle-status" id="status-${s.id}"></div>
+    </div>`).join('');
+}
+
+function updateBottles(t){
+  SAMPLES.forEach(s=>{
+    const intensity = dyeAdded ? intensityAt(s, t) * MAX_BLEND : 0;
+    const color = dyeAdded ? lerpColor(s.base, DYE, intensity) : lerpColor(s.base, s.base, 0);
+    document.getElementById(`liquid-${s.id}`).style.background = color;
+    const pctEl = document.getElementById(`pct-${s.id}`);
+    const statusEl = document.getElementById(`status-${s.id}`);
+    if(!dyeAdded){
+      pctEl.textContent = 'Belum ditambah';
+      statusEl.textContent = '';
+      statusEl.className = 'bottle-status';
+      return;
+    }
+    const remain = Math.round((intensity/MAX_BLEND)*100);
+    pctEl.textContent = `Warna baki: ${remain}%`;
+    if(t >= s.time){
+      statusEl.textContent = `Luntur sepenuhnya · BOD ${s.bod}`;
+      statusEl.className = 'bottle-status done';
+    } else {
+      statusEl.textContent = 'Sedang menyahwarna...';
+      statusEl.className = 'bottle-status';
+    }
+  });
+  highlightRow(t);
+}
+
+function highlightRow(t){
+  SAMPLES.forEach(s=>{
+    document.getElementById(`row-${s.id}`).classList.toggle('active-row', dyeAdded && t >= s.time && (t - s.time) < 5);
+  });
+}
+
+/* ---------- Controls ---------- */
+function addDye(){
+  dyeAdded = true;
+  currentT = 0;
+  document.getElementById('time-slider').disabled = false;
+  document.getElementById('time-slider').value = 0;
+  document.getElementById('add-dye-btn').disabled = true;
+  document.getElementById('add-dye-btn').textContent = 'Metilena Biru Ditambah ✓';
+  document.getElementById('sim-instructions').textContent = 'Langkah 2: Gerakkan penggelangsar untuk simulasi masa berlalu (setiap 5 minit).';
+  updateBottles(0);
+  updateGraph(0);
+  updateLiveNote(0);
+}
+
+function onSlide(val){
+  currentT = parseInt(val);
+  updateBottles(currentT);
+  updateGraph(currentT);
+  updateLiveNote(currentT);
+}
+
+function updateLiveNote(t){
+  document.getElementById('time-value').textContent = t;
+  if(!dyeAdded) return;
+  const doneCount = SAMPLES.filter(s=>t >= s.time).length;
+  const note = document.getElementById('live-note');
+  if(doneCount === 0){
+    note.textContent = `Pada minit ke-${t}: ketiga-tiga sampel masih berwarna biru keunguan, belum ada yang luntur sepenuhnya.`;
+  } else if(doneCount === SAMPLES.length){
+    note.textContent = `Pada minit ke-${t}: kesemua sampel telah luntur sepenuhnya. Air baju kotor luntur paling awal (BOD sangat tinggi), diikuti air basuhan baju, kemudian air span pencuci mangkuk (BOD rendah).`;
+  } else {
+    const doneNames = SAMPLES.filter(s=>t>=s.time).map(s=>s.name).join(', ');
+    note.textContent = `Pada minit ke-${t}: ${doneNames} telah luntur sepenuhnya — sampel ini mengandungi bahan organik paling banyak setakat ini.`;
+  }
+}
+
+function resetSim(){
+  dyeAdded = false;
+  currentT = 0;
+  document.getElementById('time-slider').disabled = true;
+  document.getElementById('time-slider').value = 0;
+  document.getElementById('add-dye-btn').disabled = false;
+  document.getElementById('add-dye-btn').textContent = 'Tambah 4 Titis Metilena Biru';
+  document.getElementById('sim-instructions').textContent = 'Langkah 1: Sedia 50 mL setiap sampel dalam botol berasingan, lalu tambah 4 titis metilena biru 0.1%.';
+  document.getElementById('live-note').textContent = 'Tambah metilena biru dahulu untuk mula pemerhatian.';
+  updateBottles(0);
+  updateGraph(0);
+}
+
+/* ---------- Graph ---------- */
+function updateGraph(t){
+  const svg = document.getElementById('graph');
+  const W = 320, H = 200, padL = 30, padR = 8, padT = 10, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxTime = 35;
+  const colorHex = {kotor:'#cf4a42', basuhan:'#d1912a', span:'#2f9e6b'};
+
+  let svgContent = '';
+  for(let i=0;i<=4;i++){
+    const y = padT + plotH - (i/4)*plotH;
+    svgContent += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" class="axis-line"/>`;
+    svgContent += `<text x="${padL-6}" y="${y+3}" font-size="8" fill="#5b7a75" font-family="IBM Plex Mono" text-anchor="end">${i*25}%</text>`;
+  }
+  svgContent += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT+plotH}" class="axis-line"/>`;
+  svgContent += `<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" class="axis-line"/>`;
+
+  SAMPLES.forEach(s=>{
+    let points = [];
+    for(let tt=0; tt<=maxTime; tt+=1){
+      const intensity = Math.max(0, 1 - tt/s.time);
+      const x = padL + (tt/maxTime)*plotW;
+      const y = padT + plotH - intensity*plotH;
+      points.push(`${x},${y}`);
+    }
+    svgContent += `<polyline class="curve" points="${points.join(' ')}" stroke="${colorHex[s.id]}"/>`;
+  });
+
+  [0,10,20,30].forEach(tt=>{
+    const x = padL + (tt/maxTime)*plotW;
+    svgContent += `<text x="${x}" y="${H-6}" font-size="8" fill="#5b7a75" font-family="IBM Plex Mono" text-anchor="middle">${tt}</text>`;
+  });
+
+  if(dyeAdded){
+    const mx = padL + (t/maxTime)*plotW;
+    svgContent += `<line x1="${mx}" y1="${padT}" x2="${mx}" y2="${padT+plotH}" class="marker-line"/>`;
+  }
+
+  svg.innerHTML = svgContent;
+}
+
+/* ---------- Init ---------- */
+renderRefTable();
+renderBottles();
+updateGraph(0);
+</script>
+</body>
+</html>
